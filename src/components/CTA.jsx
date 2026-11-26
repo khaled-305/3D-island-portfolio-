@@ -1,17 +1,12 @@
 import { Link } from "react-router-dom";
 
-const CTA = () => {
-  return (
-    <section className='cta'>
-      <p className='cta-text'>
-        Have a project in mind? <br className='sm:block hidden' />
-        Let’s build something together!
-      </p>
-      <Link to='/contact' className='btn'>
-        Contact
-      </Link>
-    </section>
-  );
-};
+import "./site-shell.css";
 
-export default CTA;
+export default function CTA() {
+  return (
+    <aside className="site-contact-invite">
+      <p>Have a project in mind?</p>
+      <Link to="/contact" className="site-inline-link">Discuss a project <span aria-hidden="true">↗</span></Link>
+    </aside>
+  );
+}

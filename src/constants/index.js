@@ -1,240 +1,149 @@
-import { meta, shopify, starbucks, tesla, code } from "../assets/images";
-import {
-  car,
-  contact,
-  css,
-  estate,
-  express,
-  git,
-  github,
-  html,
-  javascript,
-  linkedin,
-  mongodb,
-  motion,
-  mui,
-  nextjs,
-  nodejs,
-  pricewise,
-  react,
-  redux,
-  sass,
-  snapgram,
-  summiz,
-  tailwindcss,
-  threads,
-  typescript,
-} from "../assets/icons";
-
-export const skills = [
+export const caseStudies = [
   {
-    imageUrl: css,
-    name: "CSS",
-    type: "Frontend",
+    slug: "scaling-bulkflare",
+    client: "Bulkflare",
+    discipline: "Platform engineering",
+    title: "Scaling the Bulkflare backend",
+    summary: "Backend services supporting 10 million requests a day, with database queries returning in under 100 ms.",
+    period: "2025 – present",
+    role: "Senior Full-Stack Software Engineer / Technical Lead",
+    technology: ["Node.js", "TypeScript", "PostgreSQL", "Cloudflare"],
+    inquiry: "Discuss backend performance",
+    sections: [
+      {
+        title: "The problem",
+        text: "Bulkflare needed reliable backend services for a platform handling millions of requests each day. Some database queries across its larger datasets took 300 ms to return.",
+      },
+      {
+        title: "My contribution",
+        text: "I architected backend services using Node.js, TypeScript, Python, PostgreSQL, and Cloudflare infrastructure. I focused on the way the application accessed its data, optimizing queries and data-access patterns while keeping the infrastructure simple enough to operate.",
+      },
+      {
+        title: "The result",
+        text: "The services supported 10 million requests per day. Query response time fell from 300 ms to under 100 ms.",
+      },
+    ],
   },
   {
-    imageUrl: express,
-    name: "Express",
-    type: "Backend",
+    slug: "engineering-review-tools",
+    client: "Bulkflare",
+    discipline: "Engineering automation",
+    title: "Reducing manual code review",
+    summary: "LLM-assisted tools for code and architecture review cut manual review time by 30%.",
+    period: "2025 – present",
+    role: "Senior Full-Stack Software Engineer / Technical Lead",
+    technology: ["OpenAI API", "LangChain", "RAG"],
+    inquiry: "Discuss workflow automation",
+    sections: [
+      {
+        title: "The problem",
+        text: "Reviewing code meant looking across several kinds of issues, from security concerns in a backend service to inconsistencies in how different modules were built. That work took time from the engineering team.",
+      },
+      {
+        title: "My contribution",
+        text: "I built internal tools using the OpenAI API, LangChain, retrieval-augmented generation, and custom prompts. The workflows automated parts of code review, helped identify architectural inconsistencies, and supported security audits.",
+      },
+      {
+        title: "The result",
+        text: "The tools reduced the time engineers spent on manual review by 30%.",
+      },
+    ],
   },
   {
-    imageUrl: git,
-    name: "Git",
-    type: "Version Control",
-  },
-  {
-    imageUrl: github,
-    name: "GitHub",
-    type: "Version Control",
-  },
-  {
-    imageUrl: html,
-    name: "HTML",
-    type: "Frontend",
-  },
-  {
-    imageUrl: javascript,
-    name: "JavaScript",
-    type: "Frontend",
-  },
-  {
-    imageUrl: mongodb,
-    name: "MongoDB",
-    type: "Database",
-  },
-  {
-    imageUrl: motion,
-    name: "Motion",
-    type: "Animation",
-  },
-  {
-    imageUrl: mui,
-    name: "Material-UI",
-    type: "Frontend",
-  },
-  {
-    imageUrl: nextjs,
-    name: "Next.js",
-    type: "Frontend",
-  },
-  {
-    imageUrl: nodejs,
-    name: "Node.js",
-    type: "Backend",
-  },
-  {
-    imageUrl: react,
-    name: "React",
-    type: "Frontend",
-  },
-  {
-    imageUrl: redux,
-    name: "Redux",
-    type: "State Management",
-  },
-  {
-    imageUrl: sass,
-    name: "Sass",
-    type: "Frontend",
-  },
-  {
-    imageUrl: tailwindcss,
-    name: "Tailwind CSS",
-    type: "Frontend",
-  },
-  {
-    imageUrl: typescript,
-    name: "TypeScript",
-    type: "Frontend",
+    slug: "hospital-management-backend",
+    client: "Tenece Professional Services",
+    discipline: "Backend architecture",
+    title: "Hospital management APIs",
+    summary: "API and data architecture for Tenece’s hospital management system, from authentication to integrations.",
+    period: "During my 2020 – 2025 role",
+    role: "Lead / Senior Software Engineer",
+    technology: ["REST", "GraphQL", "Database design"],
+    inquiry: "Discuss API architecture",
+    sections: [
+      {
+        title: "The problem",
+        text: "Tenece’s hospital management system needed a reliable backend connecting application features, data, and integrations. Changes to that foundation affected the team’s ability to maintain the application and deliver features.",
+      },
+      {
+        title: "My contribution",
+        text: "I owned the backend architecture and API design. I implemented REST and GraphQL APIs, authentication, database schemas, integrations, and the business logic behind the application.",
+      },
+      {
+        title: "The result",
+        text: "The backend work improved reliability and maintainability and supported feature delivery for the hospital management system.",
+      },
+    ],
   },
 ];
 
 export const experiences = [
   {
-    title: "Lead, Senior Software Developer",
-    company_name: "Tenece Professional Services",
-    icon: code,
-    iconBg: "#accbe1",
-    date: "2020 - PRESENT",
-    points: [
-      "Select and apply the correct technologies, strategies, and algorithms to effectively solve problems.",
-      "Collaborating with cross-functional teams including designers, product managers, and other developers to create high-quality products.",
-      "Implementing responsive design and ensuring cross-browser compatibility.",
-      "Mentor, guide and support other team members.",
-      "Suggested improvements in existing code base to make a better software experience for users.",
-      "Participating in code reviews and providing constructive feedback to other developers.",
-    ],
+    company: "Bulkflare",
+    title: "Senior Full-Stack Software Engineer / Technical Lead",
+    date: "2025 – present",
+    description: "I architect backend services, optimize data access, and build AI-assisted engineering tools. I also mentor engineers on defensive design, architecture, and code quality.",
   },
   {
+    company: "Tenece Professional Services",
+    title: "Lead / Senior Software Engineer",
+    date: "2020 – 2025",
+    description: "I led software delivery for clients in government, healthcare, and education, including platforms supporting 37 universities. I helped raise engineering standards across a team of 15 developers.",
+  },
+  {
+    company: "Verified Creators",
     title: "Senior Full-Stack Software Engineer",
-    company_name: "Verified Creators",
-    icon: code,
-    iconBg: "#fbc3bc",
-    date: "2018 - 2020",
-    points: [
-      "Analyse underperforming components in system to improve their performance.",
-      "Implement new features to existing codebase.",
-      "Prompt technical support.",
-      "Contributed to the estimation and scoping of projects.",
-      "Mentor junior developers.",
-      "Developed all-around responsive interfaces, not neglecting older browsers and smaller screen-sizes.",
-      "Participate in code review sessions to ensure code quality and best practices.",
-    ],
+    date: "2018 – 2020",
+    description: "I built full-stack features, helped scope projects, and improved application response time by 40% by addressing frontend and backend bottlenecks.",
   },
   {
+    company: "VirtuallyPros",
     title: "Senior Software Engineer",
-    company_name: "VirtuallyPros",
-    icon: code,
-    iconBg: "#b7e4c7",
-    date: "2017 - 2018",
-    points: [
-      "Maintained, and Implemented new features to active projects.",
-      "Collaborate with team members and stakeholders such as Project Managers, QA, Product designers, to deliver features that solve customers problems effectively and efficiently.",
-      "Played the role of Team Lead in Project development.",
-      "Supervised and mentored junior developers.",
-      "Participated in code review sessions to ensure code quality across codebase.",
-    ],
+    date: "2017 – 2018",
+    description: "I led project development, shipped features across web, mobile, and backend applications, and mentored junior engineers.",
   },
   {
-    title: "Freelance Software Engineer",
-    company_name: "Freelance",
-    icon: code,
-    iconBg: "#a2d2ff",
-    date: "2016 - 2017",
-    points: [
-      "As a freelance software engineer, I have extensive experience working with multiple programming languages and frameworks such as JavaScript, Python, React.js, Node.js, Express.js, React Native, Django, Flask, wordpress, AWS, Google Cloud, etc. I have worked with various clients to design and develop custom software solutions that meet their unique business needs.",
-      "My responsibilities as a freelance software engineer include analyzing client requirements, developing software designs, writing code, and testing software functionality. I have worked on projects ranging from small-scale web applications to complex enterprise-level software systems.",
-      "As a freelance software engineer, I managed teams consisting of other developers using agile methodologies to manage project timelines and work collaboratively with other team members.",
-      "One of my major projects involved developing a cloud-based application for an e-commerce startup. I worked closely with the client to design and develop a prototype application using JavaScript (React.js, Node.js, Next.js, React Native) and python, ensuring that it met all of their requirements while remaining scalable and easy to maintain.",
-    ],
-  },
-];
-
-export const socialLinks = [
-  {
-    name: "Contact",
-    iconUrl: contact,
-    link: "/contact",
-  },
-  {
-    name: "GitHub",
-    iconUrl: github,
-    link: "https://github.com/khaled-305?tab=repositories",
-  },
-  {
-    name: "LinkedIn",
-    iconUrl: linkedin,
-    link: "https://www.linkedin.com/in/chikeziem-nwadinobi-43b871151/",
+    company: "Freelance",
+    title: "Software Developer",
+    date: "2016 – 2017",
+    description: "I worked directly with clients on web, mobile, and backend products, from requirements and software design through testing and deployment support.",
   },
 ];
 
 export const projects = [
   {
-    iconUrl: pricewise,
-    theme: "btn-back-red",
-    name: "Morden iPhone landing page",
-    description:
-      "Developed a super cool iphone landing page using; GSAP animations, Three.js, 3D effects, Next.js, Typescript, TailwindCSS.",
+    name: "iPhone product page",
+    description: "A product-page study in scroll animation and interactive 3D, built with Three.js, GSAP, and Next.js.",
     link: "https://iphone-15-website-sand.vercel.app/",
+    action: "Open demo",
   },
   {
-    iconUrl: threads,
-    theme: "btn-back-green",
-    name: "YouTube Clone",
-    description:
-      "Developed a YouTube clone web app using React.js, and using data from YouTube v3 API. With a responsive video section, custom categories, youtube channel pages, video page and video player, advanced filtering for related channels and videos.",
+    name: "YouTube clone",
+    description: "A responsive video browser with channel pages, related videos, and filtering using the YouTube API.",
     link: "https://adorable-licorice-000394.netlify.app/",
+    action: "Open demo",
   },
   {
-    iconUrl: car,
-    theme: "btn-back-blue",
-    name: "Food Devlivery App",
-    description:
-      "A full-stack food delivery web app. In this web app, user's can view different categories of food and drinks, add items to cart, update quantity of items in cart, authenticate using google auth.",
+    name: "Food delivery app",
+    description: "A full-stack storefront with product categories, a shopping cart, and Google sign-in.",
     link: "https://astonishing-profiterole-37547b.netlify.app/",
+    action: "Open demo",
   },
   {
-    iconUrl: snapgram,
-    theme: "btn-back-pink",
-    name: "Uber Clone - full-stack mobile app",
-    description:
-      "Built with React Native for handling the user interface, Google Maps for rendering maps with directions, stripe for handling payments, serverless Postgres for managing databases, and styled with TailwindCSS.",
+    name: "Ride-hailing mobile app",
+    description: "A React Native project using Google Maps for directions, Stripe for payments, and PostgreSQL for storage.",
     link: "https://github.com/khaled-305/React-Native-Uber-Clone",
+    action: "View source",
   },
   {
-    iconUrl: estate,
-    theme: "btn-back-black",
-    name: "Real-time Crypto Order Book",
-    description:
-      "Developed a crypto order book using react.js, typescript, redux and web socket. It displays the current price of Bitcoin and etherium, and the buy and sale changes in real time. It has options to change feed from 'BTC' to 'ETC'. You can also group or spread the result as you wish.",
+    name: "Real-time crypto order book",
+    description: "A React and TypeScript interface for viewing and grouping live order book updates over WebSocket.",
     link: "https://clinquant-hamster-ad6502.netlify.app/",
+    action: "Open demo",
   },
   {
-    iconUrl: summiz,
-    theme: "btn-back-yellow",
-    name: "Hospital Management System",
-    description:
-      "A full-stack hospital management application that streamlines patient registration, appointment scheduling, and medical records, with SMS notifications.",
+    name: "Hospital management demo",
+    description: "A public portfolio project covering patient registration, appointments, records, and SMS notifications.",
     link: "https://github.com/khaled-305/Hospital-Management-System-",
+    action: "View source",
   },
 ];

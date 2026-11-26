@@ -1,56 +1,33 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useAnimations, useGLTF } from "@react-three/drei";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import birdUrl from "../assets/3d/bird.glb";
 
-import birdScene from "../assets/3d/bird.glb";
+export function Bird({ frame }) {
+  const { scene, animations } = useGLTF(birdUrl, false, false);
+  const bird = useMemo(() => clone(scene), [scene]);
+  const { actions } = useAnimations(animations, bird);
+  const flyer = useRef();
+  const elapsed = useRef(0);
 
-// 3D Model from: https://sketchfab.com/3d-models/phoenix-bird-844ba0cf144a413ea92c779f18912042
-export function Bird() {
-  const birdRef = useRef();
-
-  // Load the 3D model and animations from the provided GLTF file
-  const { scene, animations } = useGLTF(birdScene);
-
-  // Get access to the animations for the bird
-  const { actions } = useAnimations(animations, birdRef);
-
-  // Play the "Take 001" animation when the component mounts
-  // Note: Animation names can be found on the Sketchfab website where the 3D model is hosted.
   useEffect(() => {
-    actions["Take 001"].play();
-  }, []);
+    const wings = actions["Take 001"];
+    wings.setEffectiveTimeScale(0.85).play();
+    return () => wings.stop();
+  }, [actions]);
 
-  useFrame(({ clock, camera }) => {
-    // Update the Y position to simulate bird-like motion using a sine wave
-    birdRef.current.position.y = Math.sin(clock.elapsedTime) * 0.2 + 2;
-
-    // Check if the bird reached a certain endpoint relative to the camera
-    if (birdRef.current.position.x > camera.position.x + 10) {
-      // Change direction to backward and rotate the bird 180 degrees on the y-axis
-      birdRef.current.rotation.y = Math.PI;
-    } else if (birdRef.current.position.x < camera.position.x - 10) {
-      // Change direction to forward and reset the bird's rotation
-      birdRef.current.rotation.y = 0;
-    }
-
-    // Update the X and Z positions based on the direction
-    if (birdRef.current.rotation.y === 0) {
-      // Moving forward
-      birdRef.current.position.x += 0.01;
-      birdRef.current.position.z -= 0.01;
-    } else {
-      // Moving backward
-      birdRef.current.position.x -= 0.01;
-      birdRef.current.position.z += 0.01;
-    }
+  useFrame((_, delta) => {
+    elapsed.current += Math.min(delta, 0.06);
+    const t = elapsed.current * 0.16;
+    const radius = frame.width * 0.27;
+    const x = -frame.width * 0.065 + Math.sin(t) * radius;
+    const z = -13 + Math.cos(t) * 11;
+    const height = frame.screenY(0.27 + 0.035 * Math.sin(t * 2), z);
+    flyer.current.position.set(x, height, z);
+    flyer.current.rotation.y = Math.atan2(Math.sin(t) * 11, Math.cos(t) * radius);
+    flyer.current.rotation.z = 0.055 * Math.cos(t * 2);
   });
 
-  return (
-    // to create and display 3D objects
-    <mesh ref={birdRef} position={[-5, 2, 1]} scale={[0.003, 0.003, 0.003]}>
-      // use the primitive element when you want to directly embed a complex 3D
-      model or scene
-      <primitive object={scene} />
-    </mesh>
-  );
+  return <group ref={flyer} scale={Math.min(frame.width * 0.00009, 0.008)}><primitive object={bird} /></group>;
 }

@@ -1,26 +1,23 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
-const Navbar = () => {
+import "./site-shell.css";
+
+export default function Navbar() {
+  const { pathname } = useLocation();
+
   return (
-    <header className='header'>
-      <NavLink to='/'>
-        <div className="hidden lg:block shadow-md bg-white text-black px-3 py-3 font-semibold hover:text-blue-400 rounded-lg">
-          Chikeziem
-        </div>
-      </NavLink>
-      <nav className='flex text-lg gap-7 font-medium'>
-        <NavLink to='/about' className={({ isActive }) => isActive ? "text-blue-600" : "text-black"}>
-          About
+    <header className={`site-header${pathname === "/" ? " site-header--over-hero" : ""}`}>
+      <div className="site-header-inner">
+        <NavLink to="/" end className="site-monogram" aria-label="Chikeziem Nwadinobi, home">
+          CN
         </NavLink>
-        <NavLink to='/projects' className={({ isActive }) => isActive ? "text-blue-600" : "text-black"}>
-          Projects
-        </NavLink>
-        <NavLink to='/contact' className={({ isActive }) => isActive ? "text-blue-600" : "text-black"}>
-          Contact
-        </NavLink>
-      </nav>
+        <nav className="site-navigation" aria-label="Main navigation">
+          <NavLink to="/projects">Work</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <NavLink to="/contact">Contact</NavLink>
+          <a href="/Chikeziem-Nwadinobi-CV.pdf" download aria-label="Download CV (PDF)">CV <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
     </header>
   );
-};
-
-export default Navbar;
+}

@@ -1,71 +1,81 @@
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { CaseCards, CaseVisual } from "../components/SelectedWork";
+import { caseStudies, projects } from "../constants";
+import "../work.css";
 
-import { CTA } from "../components";
-import { projects } from "../constants";
-import { arrow } from "../assets/icons";
-
-const Projects = () => {
+function CaseStudy({ study }) {
   return (
-    <section className='max-container'>
-      <h1 className='head-text'>
-        My{" "}
-        <span className='blue-gradient_text drop-shadow font-semibold'>
-          Projects
-        </span>
-      </h1>
-
-      <p className='text-slate-500 mt-2 leading-relaxed'>
-        I've embarked on numerous projects throughout the years, but these are
-        a few of them. Many of them are open-source, so if
-        you come across something that piques your interest, feel free to
-        explore the codebase and contribute your ideas for further enhancements.
-        Your collaboration is highly valued!
-      </p>
-
-      <div className='flex flex-wrap my-20 gap-16'>
-        {projects.map((project) => (
-          <div className='lg:w-[400px] w-full' key={project.name}>
-            <div className='block-container w-12 h-12'>
-              <div className={`btn-back rounded-xl ${project.theme}`} />
-              <div className='btn-front rounded-xl flex justify-center items-center'>
-                <img
-                  src={project.iconUrl}
-                  alt='threads'
-                  className='w-1/2 h-1/2 object-contain'
-                />
-              </div>
-            </div>
-
-            <div className='mt-5 flex flex-col'>
-              <h4 className='text-2xl font-poppins font-semibold'>
-                {project.name}
-              </h4>
-              <p className='mt-2 text-slate-500'>{project.description}</p>
-              <div className='mt-5 flex items-center gap-2 font-poppins'>
-                <Link
-                  to={project.link}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='font-semibold text-blue-600'
-                >
-                  Live Link
-                </Link>
-                <img
-                  src={arrow}
-                  alt='arrow'
-                  className='w-4 h-4 object-contain'
-                />
-              </div>
-            </div>
-          </div>
-        ))}
+    <article className="work-page case-page">
+      <div className="work-container">
+        <Link className="work-back" to="/projects"><span aria-hidden="true">←</span> All projects</Link>
+        <header className="case-heading">
+          <p className="work-category">{study.client} <span aria-hidden="true">·</span> {study.discipline}</p>
+          <h1>{study.title}</h1>
+          <p className="work-lead">{study.summary}</p>
+        </header>
+        <div className="case-overview">
+          <CaseVisual slug={study.slug} />
+          <dl className="case-facts">
+            <div><dt>Role</dt><dd>{study.role}</dd></div>
+            <div><dt>Period</dt><dd>{study.period}</dd></div>
+            <div><dt>Tools &amp; methods</dt><dd>{study.technology.join(" · ")}</dd></div>
+          </dl>
+        </div>
+        <div className="case-story">
+          {study.sections.map((section) => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              <p>{section.text}</p>
+            </section>
+          ))}
+          <Link to="/contact" className="work-action">{study.inquiry} <span aria-hidden="true">→</span></Link>
+        </div>
       </div>
+    </article>
+  );
+}
 
-      <hr className='border-slate-200' />
+export default function Projects() {
+  const { slug } = useParams();
 
-      <CTA />
+  if (slug) {
+    const study = caseStudies.find((item) => item.slug === slug);
+    if (study) return <CaseStudy study={study} />;
+    return (
+      <section className="work-page">
+        <div className="work-container">
+          <h1>Case study unavailable</h1>
+          <Link to="/projects" className="work-text-link">Browse projects <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="work-page projects-index">
+      <div className="work-container">
+        <header className="work-page-heading">
+          <h1>Selected work</h1>
+          <p className="work-lead">A closer look at the systems I’ve built, the decisions I owned, and what changed for the teams using them.</p>
+        </header>
+        <CaseCards studies={caseStudies} heading="h2" />
+        <section className="work-lab" aria-labelledby="lab-title">
+          <div>
+            <h2 id="lab-title">The lab</h2>
+            <p className="work-intro">Public demos and side projects in web, mobile, and 3D.</p>
+          </div>
+          <ul>
+            {projects.map((project) => (
+              <li key={project.name}>
+                <div><h3>{project.name}</h3><p>{project.description}</p></div>
+                <a href={project.link} target="_blank" rel="noreferrer" aria-label={`${project.action}: ${project.name} (opens in a new tab)`}>
+                  {project.action} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </section>
   );
-};
-
-export default Projects;
+}

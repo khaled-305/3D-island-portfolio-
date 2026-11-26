@@ -1,147 +1,44 @@
-import {
-  VerticalTimeline,
-  VerticalTimelineElement,
-} from "react-vertical-timeline-component";
+import { Link } from "react-router-dom";
+import { experiences } from "../constants";
+import "../work.css";
 
-import { CTA } from "../components";
-import { experiences, skills } from "../constants";
-
-import "react-vertical-timeline-component/style.min.css";
-
-const About = () => {
+export default function About() {
   return (
-    <section className='max-container'>
-      <h1 className='head-text'>
-        Hello, my name is{" "}
-        <span className='blue-gradient_text font-semibold drop-shadow'>
-          {" "}
-          Chikeziem
-        </span>{" "}
-        👋
-      </h1>
-
-      <div className='mt-5 flex flex-col gap-3 text-slate-500'>
-        <p>
-          I'm a fullstack software engineer, with a track record of transforming complex systems and scaling cloud infrastructure. I architect end-to-end solutions using modern tech stacks, having led engineering teams through critical technical initiatives.
-        </p>
-      </div>
-
-      <div className='py-10 flex flex-col'>
-        <h3 className='subhead-text mb-3'>My Skills</h3>
-
-        <p className="mb-3">
-          Frontend Development <br />
-
-          - Modern JavaScript/TypeScript ecosystems with deep expertise in React.js, Vue.js and Next.js. <br />
-          - Built responsive, accessible applications using HTML5/CSS3 with a focus on performance optimization. <br />
-          - State management at scale using Redux, Zustand and Recoil, enabling real-time collaboration features.
-        </p>
-        <p className="mb-3">
-          Backend & Infrastructure <br />
-
-          - Node.js/Express.js microservices handling high-throughput API requests. <br />
-          - Database architecture across PostgreSQL, SQL, MySQL, MongoDB, and Redis for optimal data modeling. <br />
-          - Cloud infrastructure on AWS, and Google Cloud, with containerized deployments using Docker. <br />
-          -  API design and implementation (REST, GraphQL, GROQ) with comprehensive test coverage using Jest.
-        </p>
-        <p className="mb-3">
-          Additional Technologies <br />
-
-          - Cross-platform mobile app development using React Native. <br />
-          - Python, Django, and FastAPI for data processing and automation workflows. <br />
-          - Headless CMS architecture with WordPress, and Sanity. <br />
-          - Firebase real-time databases and authentication. <br />
-          - PHP backend services
-        </p>
-        <p className="mb-3">
-          Development Practices <br />
-
-          - Git workflow optimization and CI/CD pipeline implementation. <br />
-          - Agile methodologies with focus on iterative development and continuous improvement. <br />
-          - Performance monitoring and optimization across the full stack
-        </p>
-
-        <div className='mt-16 flex flex-wrap gap-12'>
-          {skills.map((skill) => (
-            <div className='block-container w-20 h-20' key={skill.name}>
-              <div className='btn-back rounded-xl' />
-              <div className='btn-front rounded-xl flex justify-center items-center'>
-                <img
-                  src={skill.imageUrl}
-                  alt={skill.name}
-                  className='w-1/2 h-1/2 object-contain'
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className='py-16'>
-        <h3 className='subhead-text'>Work Experience.</h3>
-        <div className='mt-5 flex flex-col gap-3 text-slate-500'>
-          <p>
-            I've worked with all sorts of companies, leveling up my skills and
-            teaming up with smart people. Here's the rundown:
-          </p>
-        </div>
-
-        <div className='mt-12 flex'>
-          <VerticalTimeline>
-            {experiences.map((experience, index) => (
-              <VerticalTimelineElement
-                key={experience.company_name}
-                date={experience.date}
-                iconStyle={{ background: experience.iconBg }}
-                icon={
-                  <div className='flex justify-center items-center w-full h-full'>
-                    <img
-                      src={experience.icon}
-                      alt={experience.company_name}
-                      className='w-[60%] h-[60%] object-contain'
-                    />
-                  </div>
-                }
-                contentStyle={{
-                  borderBottom: "8px",
-                  borderStyle: "solid",
-                  borderBottomColor: experience.iconBg,
-                  boxShadow: "none",
-                }}
-              >
+    <article className="work-page career-page">
+      <div className="work-container">
+        <header className="work-page-heading">
+          <h1>About Chikeziem</h1>
+          <p className="work-lead">I’m a senior software engineer and technical lead from Nigeria. I build backend platforms, improve the performance of existing systems, and help engineering teams spend less time on repetitive work.</p>
+          <div className="career-links">
+            <a className="work-action" href="/Chikeziem-Nwadinobi-CV.pdf" download>Download my CV <span aria-hidden="true">↓</span></a>
+            <Link className="work-text-link" to="/contact">Get in touch <span aria-hidden="true">→</span></Link>
+          </div>
+        </header>
+        <section className="career-section" aria-labelledby="experience-title">
+          <h2 id="experience-title">Experience</h2>
+          <ol className="career-history">
+            {experiences.map((experience) => (
+              <li key={experience.company}>
+                <div className="career-date">{experience.date}</div>
                 <div>
-                  <h3 className='text-black text-xl font-poppins font-semibold'>
-                    {experience.title}
-                  </h3>
-                  <p
-                    className='text-black-500 font-medium text-base'
-                    style={{ margin: 0 }}
-                  >
-                    {experience.company_name}
-                  </p>
+                  <h3>{experience.company}</h3>
+                  <p className="career-role">{experience.title}</p>
+                  <p className="work-summary">{experience.description}</p>
                 </div>
-
-                <ul className='my-5 list-disc ml-5 space-y-2'>
-                  {experience.points.map((point, index) => (
-                    <li
-                      key={`experience-point-${index}`}
-                      className='text-black-500/50 font-normal pl-1 text-sm'
-                    >
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </VerticalTimelineElement>
+              </li>
             ))}
-          </VerticalTimeline>
-        </div>
+          </ol>
+        </section>
+        <section className="career-section" aria-labelledby="practice-title">
+          <h2 id="practice-title">Engineering practice</h2>
+          <dl className="career-practice">
+            <div><dt>Backend &amp; platforms</dt><dd>Node.js, NestJS, TypeScript, Python, FastAPI, PostgreSQL, MongoDB, and Cloudflare infrastructure.</dd></div>
+            <div><dt>Web &amp; mobile</dt><dd>React, Next.js, Vue.js, React Native, and Flutter for customer-facing web and mobile products.</dd></div>
+            <div><dt>AI for engineering</dt><dd>LLM orchestration, retrieval-augmented generation, and workflow automation with the OpenAI API and LangChain.</dd></div>
+            <div><dt>Mentorship</dt><dd>I’ve mentored engineers through the BuildForSDG Challenge and the Google Developer Scholarship Program.</dd></div>
+          </dl>
+        </section>
       </div>
-
-      <hr className='border-slate-200' />
-
-      <CTA />
-    </section>
+    </article>
   );
-};
-
-export default About;
+}
