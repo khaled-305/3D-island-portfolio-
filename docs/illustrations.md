@@ -10,7 +10,7 @@ The final prompt was
 
 ## Opening frame
 
-The first frame is a transparent render from `src/components/IslandExplorer.jsx`. The plane, birds, water and village share one Three.js camera. The footer credits the source model.
+The first frame is a transparent render from `src/components/IslandExplorer.jsx`. The plane, birds, water, windmill and courtyard all share one Three.js camera. The opening pose catches the retriever in midair. The footer credits the source model.
 
 - `public/island-poster.webp` is the 1320 × 1050 render. The phone version is `public/island-pocket.webp` at 660 × 525.
 - To refresh these images, enable reduced motion, open the project map and close it after the model appears. Capture the paused canvas against transparency with the sky, text and controls hidden. Keep the 88∶70 aspect ratio so the camera matches when rendering starts.

@@ -1,20 +1,18 @@
 import { useLayoutEffect, useRef } from "react";
 import CourtyardPlay from "../models/CourtyardPlay";
+import { islandWidth, lawn } from "../models/islandLayout";
 
-// Fit the actors to the slope by shearing the ground under their feet.
-// The vertical axis stays upright as they move around the lawn.
+// Apply the lawn's slope at the feet while keeping the vertical axis upright.
 export default function CourtyardActivity({ active }) {
-  const lawn = useRef();
+  const ground = useRef();
   useLayoutEffect(() => {
-    const { matrix } = lawn.current;
-    matrix.elements[1] = .226;
-    matrix.elements[9] = .019;
-    lawn.current.matrixWorldNeedsUpdate = true;
+    ground.current.matrix.elements[1] = lawn.grade / islandWidth;
+    ground.current.matrixWorldNeedsUpdate = true;
   }, []);
 
   return (
-    <group position={[17, -0.49, -5]} rotation={[0, Math.PI / 2, 0]} scale={2.25}>
-      <group ref={lawn} matrixAutoUpdate={false}>
+    <group position={[lawn.x, lawn.y, lawn.z * islandWidth]} rotation-y={Math.PI / 2} scale={3.35}>
+      <group ref={ground} matrixAutoUpdate={false}>
         <CourtyardPlay active={active} />
       </group>
     </group>

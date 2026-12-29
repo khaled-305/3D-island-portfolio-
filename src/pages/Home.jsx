@@ -179,7 +179,7 @@ export default function Home() {
             <picture className="island-portrait">
               <source media="(max-width: 720px)" srcSet="/island-pocket.webp" />
               <img src="/island-poster.webp" width="1320" height="1050"
-                alt="A red biplane banks above a floating village and waterfall at sunrise." draggable="false" fetchpriority="high" />
+                alt="A red biplane flies over a floating village with a windmill, a waterfall and children playing fetch." draggable="false" fetchpriority="high" />
             </picture>
             {canMount && !unavailable && (
               <div className="orbit-canvas">

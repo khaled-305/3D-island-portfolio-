@@ -14,6 +14,7 @@ Select **Project map** or drag the island to see the case studies. Turn it with 
 
 - The first frame is a responsive WebP render. The [live 3D scene](src/components/IslandExplorer.jsx) loads automatically and takes over from the same camera angle. The text, links and CV work independently of WebGL.
 - The [biplane](src/components/Flight.jsx) banks along a closed flight path. [Six gulls](src/models/Bird.jsx) fly in two groups. They share the scene with the terrain so buildings and trees can hide them as they pass.
+- The [windmill](src/models/Windmill.jsx) turns above the garden bridge. In the [courtyard](src/models/CourtyardPlay.jsx), the ball follows the thrower’s hand, flies to the retriever’s mouth and returns on a second throw. The actors and their contact shadows share three draw calls.
 - The [waterfall](src/models/islandWater.js) uses one mesh for the current, jets, droplets and mist. [Instanced vegetation](src/models/islandSurface.js) and [village details](src/models/islandVillage.js) share the island’s cached shadows.
 - Rendering stops offscreen and in hidden tabs. Reduced motion and data saver start with the still frame. The play control starts animation on request. Without WebGL, visitors can browse every case study below the scene.
 

@@ -12,7 +12,7 @@ export function firs(random) {
     [-14.2, -1.1, 11.2, 17.4], [-9.3, -1.2, 11.6, 12], [-7, -1.4, 23.4, 10.5],
     [2.4, -1.3, 21.5, 13.6], [6.1, -1.3, 19.9, 8.5], [-18, -1.5, 1.1, 13],
     [-18, -1.3, -12.1, 16.3], [-14.2, -1.3, -15.6, 12.7], [-11, -1.1, -21.6, 15.2],
-    [-8, -0.9, -22.8, 9.4], [3.8, -0.8, -22.7, 5.5], [15.7, 2.1, 29.5, 6.5],
+    [-8, -0.9, -22.8, 9.4], [3.8, -0.8, -22.7, 5.5], [16, 2.1, 30.6, 5.95],
   ];
   const coords = [], colors = [];
   const bark = new Color("#623d2d"), shade = new Color("#123b31"), light = new Color("#82a048");
@@ -97,7 +97,7 @@ export function villageLights({ breeze }) {
   // Front door, bridge piers, the cottage garden and the side tower.
   for (const [x, y, z, post] of [
     [8.38, 4.03, 1.54, 0], [8.38, 4.03, -4.04, 0],
-    [13.76, 1.97, 17.54, 0], [16.33, 4.96, 21.86, 0],
+    [13.76, 1.97, 17.54, 0], [16.33, 6.35, 21.86, 2.0], [14.75, 4.7, 12.3, 5.25],
     [13.22, 2.69, -4.2, 2.9], [10.2, 3.65, -10.6, 3.35], [1, 5.25, -22.5, 6.15],
   ]) {
     if (post) lathe(x, y - post, z, 0.12, 0.09, post - 0.36, bronze);
@@ -114,12 +114,45 @@ export function villageLights({ breeze }) {
     [-23.58, 2.71, 5.51], [-10.65, 4.15, 19.88], [-1.19, 5.31, -20.73],
     [19.24, 3.07, 4.86], [-11.4, 3.63, 6.85],
   ]) glow(...pane, 2.5);
+  // The bridge lanterns anchor a sagging cord. Fold the fabric along its
+  // length and let only the free ends catch the same gusts as the meadow.
+  const cord = t => [16.33 - 1.58 * t, 7.04 - 1.65 * t - 5.6 * t * (1 - t), 21.86 - 9.56 * t];
+  for (let i = 0; i < 24; i++) {
+    const [x, y, z] = cord(i / 24);
+    const [endX, endY, endZ] = cord((i + 1) / 24);
+    lathe(x, y, z, .047, .047, endY - y, bronze, endX - x, endZ - z);
+  }
+  const loose = new Array(coords.length / 3).fill(0);
+  const flags = ["#ff5132", "#ffd05a", "#fff2c9", "#21c6bf"];
+  for (let i = 1; i <= 8; i++) {
+    const fabric = new Color(flags[(i - 1) % flags.length]);
+    const point = (side, h) => {
+      const [x, y, z] = cord(i / 9 + side * (1 - h) * .046);
+      coords.push(x + h * .31, y - h * 1.22, z - h * .21);
+      colors.push(fabric.r, fabric.g, fabric.b);
+      loose.push(h);
+    };
+    for (let j = 0; j < 3; j++) {
+      const top = j / 3, end = (j + 1) / 3;
+      point(-1, top); point(-1, end); point(1, top);
+      if (j < 2) { point(-1, end); point(1, end); point(1, top); }
+    }
+  }
   const lamps = new BufferGeometry();
+  lamps.setAttribute("loose", new Float32BufferAttribute(loose, 1));
   lamps.setAttribute("position", new Float32BufferAttribute(coords, 3));
   lamps.setAttribute("color", new Float32BufferAttribute(colors, 3));
   lamps.computeVertexNormals();
-  const metal = new MeshStandardMaterial({ vertexColors: true, roughness: 0.58 });
+  const metal = new MeshStandardMaterial({ vertexColors: true, roughness: 0.58, side: DoubleSide });
   metal.onBeforeCompile = shader => {
+    shader.uniforms.breeze = breeze;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform float breeze;\nattribute float loose;")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        float gust = sin(4.2 * breeze - position.z - 2.4 * loose);
+        transformed.x += loose * (.35 * gust + .12 * sin(breeze * 7.5 + position.z));
+        transformed.y += loose * .15 * (1.0 + gust);
+        transformed.z -= loose * .19 * gust;`);
     shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       if (vColor.r > 2.0) totalEmissiveRadiance = vColor;`);
   };

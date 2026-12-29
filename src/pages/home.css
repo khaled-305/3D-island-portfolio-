@@ -115,10 +115,10 @@
 }
 .island-stage {
   position: absolute;
-  width: min(71vw, 122svh, 1210px);
+  width: min(70.5vw, 125svh, 1220px);
   aspect-ratio: 88 / 70;
   top: 49.5%;
-  left: calc(50% + min(21.9vw, 373px));
+  left: calc(50% + min(19.5vw, 337px));
   transform: translate(-50%, -50%);
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -199,6 +199,8 @@
   .island-hero { --sky-image: url("/dawn-mobile.webp"); }
 }
 @media (max-width: 935px) and (min-aspect-ratio: 1/1) {
+  .island-intro h1 { font-size: 7vw; }
+  .island-stage { width: min(68vw, 125svh); }
   .island-actions a { padding: .8em 1em; font-size: .82rem; gap: .55em; }
   .island-role { font-size: 1.7vw; }
   .island-proof { font-size: .88rem; }
@@ -223,7 +225,7 @@
   .island-actions a { min-height: 44px; padding: .85em 1.34em; gap: .6em; font-size: clamp(.8rem, 3.48vw, 1.03rem); }
   .island-actions svg { width: 1.2em; }
   .scene { position: relative; flex: 1; width: 100%; min-height: 176px; }
-  .island-stage { left: 50%; top: 50%; width: auto; height: min(88vw, 103%); }
+  .island-stage { left: 50%; top: 50%; width: auto; height: min(89vw, 105%); }
   .scene-loading { top: auto; left: 50%; bottom: 15%; }
   .island-controls { position: relative; inset: auto; width: 88%; justify-content: space-between; gap: .65rem; }
   .island-socials { gap: .15rem; }
@@ -286,7 +288,7 @@
   pointer-events: auto;
   cursor: pointer;
   transform: translate(calc(-1 * var(--align)), calc(-100% - var(--stem)));
-  --stem: clamp(1rem, 1.9vw, 2rem);
+  --stem: calc(clamp(1rem, 1.9vw, 2rem) + var(--lift, 0px));
 }
 .island-waypoints a::before, .island-waypoints a::after {
   content: "";

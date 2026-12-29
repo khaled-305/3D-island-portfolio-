@@ -1,8 +1,9 @@
 import {
-  BufferGeometry, Color, DataTexture, DoubleSide, Float32BufferAttribute, IcosahedronGeometry,
+  BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Float32BufferAttribute, IcosahedronGeometry,
   InstancedBufferAttribute, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshStandardMaterial, Object3D,
   RedFormat, ShaderMaterial, Vector3,
 } from "three";
+import { lawn } from "./islandLayout";
 import { waterfall } from "./islandWater";
 import { firs, villageLights } from "./islandVillage";
 
@@ -158,7 +159,7 @@ function applyIslandFinish(material, surface, { atlas, contact, breeze }) {
 
 // Imported GLB vertices split at UV and face boundaries. Average their normals
 // only on leaf canopies; masonry and roof edges keep their authored hard creases.
-function softenNormals(geometry, canopyOnly) {
+function softenNormals(geometry, canopyOnly, clone = canopyOnly) {
   const { position, normal, uv } = geometry.attributes;
   const grouped = new Map();
   const direction = new Vector3();
@@ -176,13 +177,47 @@ function softenNormals(geometry, canopyOnly) {
     indices.push([i, sum]);
   }
   if (!indices.length) return geometry;
-  const result = canopyOnly ? geometry.clone() : geometry;
+  const result = clone ? geometry.clone() : geometry;
   for (const sum of grouped.values()) sum.normalize();
   for (const [i, sum] of indices) {
     direction.fromBufferAttribute(normal, i).lerp(sum, canopyOnly ? 0.82 : 0.7).normalize();
     result.attributes.normal.setXYZ(i, direction.x, direction.y, direction.z);
   }
   return result;
+}
+
+function landscape(geometry) {
+  const { position, uv } = geometry.attributes;
+  // Level the small patch used for fetch so feet, paws and contact shadows
+  // stay together. Set the boulder just beyond the puppy's running path.
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (x < 14 || x > 24 || z > .1 || z < -11.5) continue;
+    const swatch = Math.floor(uv.getX(i) * 32);
+    const y = position.getY(i);
+    const ground = lawn.y - (z - lawn.z) * lawn.grade;
+    if (swatch === 1 && x < 22.2 && Math.abs(ground - y) < .4) {
+      position.setY(i, ground);
+      geometry.attributes.normal.setXYZ(i, 0, 1, lawn.grade);
+    }
+    if (swatch === 0 && x > 21.7 && z < -1.7 && z > -4.7) {
+      position.setXYZ(i, x + 1, y - .65, z);
+    }
+  }
+  // The mill replaces the vegetable plot. Keep the turf and the bridge.
+  const triangles = geometry.index.array;
+  let count = 0;
+  for (let i = 0; i < triangles.length; i += 3) {
+    const a = triangles[i];
+    if (position.getX(a) > 13 && position.getZ(a) > 21 && position.getY(a) > 1.8) {
+      const swatch = Math.floor(uv.getX(a) * 32);
+      if (swatch !== 19 && swatch !== 10) continue;
+    }
+    triangles[count++] = a;
+    triangles[count++] = triangles[i + 1];
+    triangles[count++] = triangles[i + 2];
+  }
+  geometry.setIndex(new BufferAttribute(triangles.subarray(0, count), 1));
 }
 
 function seededRandom(initial) {
@@ -338,7 +373,8 @@ function vegetation(island) {
     [11.85, -0.22, 10.25, 1.14], [12.6, -0.96, 2.85, 1.02],
     [18.6, -0.74, 6.45, 1.08], [8.2, 0.16, -7.65, 1.2], [21.8, -0.28, -6.9, 1.05],
     [22.2, -1.1, 2.7, 1.38], [2.52, 0.69, -20.62, 1.22], [-8.9, 0.32, 14.9, 1.23],
-    [15.5, 2.46, 28.4, 1.37], [21.67, 2.35, 25.42, 0.78],
+    [15.35, 2.23, 29.45, 1.2], [21.67, 2.23, 25.42, 0.78],
+    [18.67, 2.23, 24.7, 0.88], [20.55, 2.23, 28.8, 1.18], [18.1, 2.23, 30.45, 1.05],
   ]) {
     const petals = flowers[Math.floor(random() * flowers.length)];
     for (let i = 0; i < 54; i++) {
@@ -394,6 +430,8 @@ function rockGarden(uniforms) {
     [12.7, -0.1, 10.8], [12.6, -0.16, 12], [12.25, -0.24, 13.1],
     [12.0, -0.26, 14.3], [12.25, -0.42, 15.5], [12.7, -0.54, 16.7],
     [13.2, -0.62, 17.8],
+    [16.3, 2.21, 23.1], [17.25, 2.21, 23.68], [18.45, 2.21, 23.82],
+    [19.63, 2.21, 24.45], [20.23, 2.21, 25.45], [20.17, 2.21, 26.43],
   ];
   for (const coords of footpath) stone(point.set(...coords), 1.03, 0.21, 0.65, "#f9e3b3");
   const stream = waterfall(uniforms, position => {
@@ -522,7 +560,10 @@ function chimneySmoke({ breeze }) {
 export function detailIsland(scene, atlas) {
   const island = scene.clone(true);
   const terrain = island.getObjectByName("pCube11_rocks1_0");
-  const contact = contactShadows(terrain.geometry);
+  const ground = terrain.geometry.clone();
+  landscape(ground);
+  terrain.geometry = ground;
+  const contact = contactShadows(ground);
   const breeze = { value: 0 };
   const uniforms = { atlas, contact, breeze };
   const finish = terrain.material.clone();
@@ -533,7 +574,7 @@ export function detailIsland(scene, atlas) {
   const canopyGeometry = [];
   island.traverse((mesh) => {
     if (!mesh.isMesh) return;
-    const soft = softenNormals(mesh.geometry, true);
+    const soft = softenNormals(mesh.geometry, true, mesh !== terrain);
     if (soft !== mesh.geometry) canopyGeometry.push(soft);
     mesh.geometry = soft;
     mesh.material = finish;
@@ -561,6 +602,7 @@ export function detailIsland(scene, atlas) {
     dispose() {
       finish.dispose();
       contact.dispose();
+      ground.dispose();
       canopyGeometry.forEach(geometry => geometry.dispose());
       island.traverse(mesh => { if (mesh.isInstancedMesh) mesh.dispose(); });
       for (const mesh of details) {
