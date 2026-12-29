@@ -1,7 +1,10 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-
 import SelectedWork from "../components/SelectedWork";
+import HomeInfo from "../components/HomeInfo";
+import Icon from "../components/Icon";
+import { email, github, linkedin } from "../components/contact-links";
+import githubLogo from "../assets/icons/github.svg";
+import linkedinLogo from "../assets/icons/linkedin.svg";
 import soundUrl from "../assets/sakura.mp3";
 import "./home.css";
 
@@ -19,82 +22,69 @@ function SoundControl() {
   const player = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  useEffect(() => () => {
-    if (!player.current) return;
-    player.current.pause();
-    player.current.onplaying = null;
-    player.current.onpause = null;
-    player.current = null;
-  }, []);
 
   async function toggle() {
-    if (!player.current) {
-      player.current = new Audio(soundUrl);
-      player.current.volume = 0.28;
-      player.current.loop = true;
-      player.current.onplaying = () => setPlaying(true);
-      player.current.onpause = () => setPlaying(false);
-    }
     if (!player.current.paused) {
       player.current.pause();
       return;
     }
+    player.current.volume = 0.28;
     try {
       await player.current.play();
       setFailed(false);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      if (error.name !== "AbortError") setFailed(true);
     }
   }
 
   return (
-    <button type="button" className="scene-tool" onClick={toggle} aria-label="Ambient sound" aria-pressed={playing}>
-      <span className={'sound-bars' + (playing ? ' is-playing' : '')} aria-hidden="true"><i /><i /><i /><i /></span>
-      {failed ? "Retry sound" : playing ? "Sound on" : "Sound off"}
-    </button>
+    <>
+      <audio ref={player} preload="none" loop src={soundUrl} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <button type="button" className="sound-control" onClick={toggle} aria-pressed={playing}>
+        <span className={'sound-bars' + (playing ? ' is-playing' : '')} aria-hidden="true"><i /><i /><i /><i /><i /></span>
+        {failed ? "Retry sound" : playing ? "Sound on" : "Sound off"}
+      </button>
+    </>
   );
 }
 
+function SocialLinks() {
+  return (
+    <nav className="island-socials" aria-label="Connect with Chikeziem">
+      <a href={github} aria-label="GitHub" target="_blank" rel="noreferrer"><img src={githubLogo} alt="" width="24" height="24" /></a>
+      <a href={linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer"><img src={linkedinLogo} alt="" width="24" height="24" /></a>
+      <a href={`mailto:${email}`} aria-label="Email Chikeziem"><Icon name="mail" size={24} /></a>
+    </nav>
+  );
+}
+
+const quarterTurn = Math.PI / 2;
+
 export default function Home() {
   const hero = useRef(null);
-  const portrait = useRef(null);
   const stage = useRef(null);
   const exploreButton = useRef(null);
-  const turnId = useRef(0);
-  const start = useRef(null);
-  const [reduced, setReduced] = useState(() => window.matchMedia(motionQuery).matches);
+  const pointer = useRef(null);
+  const orbit = useRef({ angle: 0, tilt: 0, dragging: false });
+  const [paused, setPaused] = useState(() => window.matchMedia(motionQuery).matches || !!navigator.connection?.saveData);
   const [onScreen, setOnScreen] = useState(true);
   const [tabVisible, setTabVisible] = useState(() => !document.hidden);
-  const [posterLoaded, setPosterLoaded] = useState(false);
-  const [canMount, setCanMount] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [canMount, setCanMount] = useState(!paused && tabVisible);
   const [unavailable, setUnavailable] = useState(false);
   const [exploring, setExploring] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
-  const [courtyardReady, setCourtyardReady] = useState(false);
-  const [turnRequest, setTurnRequest] = useState(null);
-  const motionAvailable = !reduced && !unavailable;
   const active = onScreen && tabVisible && !paused;
+  const showModel = worldReady && !unavailable;
 
   const handleUnavailable = useCallback(() => {
     setUnavailable(true);
     setExploring(false);
-    setWorldReady(false);
   }, []);
   const handleReady = useCallback(() => setWorldReady(true), []);
-  const handleCourtyardReady = useCallback(() => setCourtyardReady(true), []);
 
   useEffect(() => {
     const preference = window.matchMedia(motionQuery);
-    const update = () => {
-      setReduced(preference.matches);
-      if (preference.matches) {
-        setExploring(false);
-        setWorldReady(false);
-        setCourtyardReady(false);
-        setTurnRequest(null);
-      }
-    };
+    const update = () => setPaused(preference.matches);
     const changeVisibility = () => setTabVisible(!document.hidden);
     preference.addEventListener("change", update);
     document.addEventListener("visibilitychange", changeVisibility);
@@ -108,107 +98,123 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!posterLoaded || !motionAvailable || !onScreen || canMount || paused) return;
-    // Let the portrait and its links paint before loading the WebGL renderer.
-    if ("requestIdleCallback" in window) {
-      const request = window.requestIdleCallback(() => setCanMount(true), { timeout: 1200 });
-      return () => window.cancelIdleCallback(request);
-    }
-    const timer = window.setTimeout(() => setCanMount(true), 150);
-    return () => window.clearTimeout(timer);
-  }, [posterLoaded, motionAvailable, onScreen, canMount, paused]);
+    if (active) setCanMount(true);
+  }, [active]);
 
   function explore() {
-    if (!motionAvailable) return;
-    setCanMount(true);
-    setPaused(false);
+    if (unavailable) return;
     setExploring(true);
+    setCanMount(true);
   }
+
   function scenicView() {
     setExploring(false);
-    setTurnRequest(null);
+    // Take the short way back even after several complete turns.
+    orbit.current.angle = Math.round(orbit.current.angle / (2 * Math.PI)) * 2 * Math.PI;
+    orbit.current.invalidate?.();
+    orbit.current.tilt = 0;
     requestAnimationFrame(() => exploreButton.current?.focus({ preventScroll: true }));
   }
+
   function turn(step) {
     explore();
-    setTurnRequest({ step, id: ++turnId.current });
+    orbit.current.angle = (Math.round(orbit.current.angle / quarterTurn) + step) * quarterTurn;
+    orbit.current.invalidate?.();
   }
-  function detectDrag(event) {
-    if (!start.current || start.current.id !== event.pointerId || exploring) return;
-    const dx = event.clientX - start.current.x;
-    const dy = event.clientY - start.current.y;
-    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      start.current = null;
+
+  function startDrag(event) {
+    if (!event.isPrimary || event.button !== 0 || unavailable || event.target.closest('a')) return;
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, start: orbit.current.angle };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function drag(event) {
+    const start = pointer.current;
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    if (!orbit.current.dragging) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - start.y) * 1.2) return;
+      orbit.current.dragging = true;
       explore();
     }
+    orbit.current.angle = start.start + dx / event.currentTarget.clientWidth * Math.PI * 2;
+    orbit.current.tilt = Math.max(-.12, Math.min(.16, (event.clientY - start.y) / event.currentTarget.clientHeight * .55));
+    orbit.current.invalidate?.();
+  }
+
+  function finishDrag(event) {
+    if (pointer.current?.id !== event.pointerId) return;
+    if (!orbit.current.dragging && event.type === "pointerup" && !exploring) explore();
+    orbit.current.dragging = false;
+    orbit.current.tilt = 0;
+    orbit.current.invalidate?.();
+    pointer.current = null;
   }
 
   return (
     <>
-      <section ref={hero} className={'island-hero' + (exploring ? ' island-hero--exploring' : '') + (worldReady && exploring ? ' island-hero--orbit' : '')} aria-labelledby="home-title">
-        <div className="island-atmosphere" aria-hidden="true" />
-        <picture className="island-portrait">
-          <source media="(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 6/5)" srcSet="/island-daylight-mobile.webp" />
-          <img ref={portrait} src="/island-daylight.webp" width="1586" height="992" fetchpriority="high" alt="Two children play fetch with two dogs on the lawn of a sunlit floating village." onLoad={() => setPosterLoaded(true)} onError={() => setPosterLoaded(true)} />
-        </picture>
-        {(!motionAvailable || !courtyardReady) && (
-          <picture className="island-portrait courtyard-still" aria-hidden="true">
-            <source media="(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 6/5)" srcSet="/courtyard-still-mobile.webp" />
-            <img src="/courtyard-still.webp" width="1586" height="992" alt="" />
-          </picture>
-        )}
-
-        <div className="island-intro">
-          <h1 id="home-title"><span>Chikeziem</span> <span>Nwadinobi</span></h1>
-          <p className="island-role">Senior Software Engineer &amp; Technical Lead</p>
-          <p className="island-proof">Backend systems serving 10 million requests a day.</p>
-          <div className="island-actions">
-            <a href="#selected-work" className="island-primary">Selected work <span aria-hidden="true">↓</span></a>
-            <Link className="island-secondary" to="/contact">Discuss a project</Link>
+      <section ref={hero} className={`island-hero${showModel ? ' island-hero--orbit' : ''}${active ? '' : ' is-still'}`}
+        aria-labelledby="home-title" onKeyDown={event => {
+          if (event.key === "Escape" && exploring) scenicView();
+        }}>
+        <div className="cloudscape" aria-hidden="true" />
+        <HomeInfo />
+        <div className="scene">
+          <div className="island-stage" ref={stage}
+            role={unavailable ? undefined : "group"} aria-label={unavailable ? undefined : "Island project map. Enter opens the map. Drag or use the arrow keys to turn. Escape closes the map."}
+            tabIndex={unavailable ? undefined : 0}
+            onPointerDown={startDrag} onPointerMove={drag} onPointerUp={finishDrag}
+            onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
+            onKeyDown={event => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                turn(event.key === "ArrowLeft" ? -1 : 1);
+              } else if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (exploring) scenicView();
+                else explore();
+              }
+            }}>
+            <picture className="island-portrait">
+              <source media="(max-width: 720px)" srcSet="/island-pocket.webp" />
+              <img src="/island-poster.webp" width="1320" height="1050"
+                alt="A red biplane banks above a floating village and waterfall at sunrise." draggable="false" fetchpriority="high" />
+            </picture>
+            {canMount && !unavailable && (
+              <div className="orbit-canvas">
+                <SceneBoundary onUnavailable={handleUnavailable}>
+                  <Suspense fallback={null}>
+                    <IslandExplorer active={active && worldReady} exploring={exploring} orbit={orbit} onReady={handleReady} onUnavailable={handleUnavailable} />
+                  </Suspense>
+                </SceneBoundary>
+              </div>
+            )}
           </div>
         </div>
-
-        <div className="island-stage" ref={stage}
-          role={motionAvailable ? "group" : undefined} aria-label={motionAvailable ? "Interactive island. Use left and right arrow keys to turn." : undefined}
-          tabIndex={motionAvailable ? 0 : undefined}
-          onPointerDownCapture={event => {
-            if (event.isPrimary && event.button === 0) start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-          }}
-          onPointerMoveCapture={detectDrag} onPointerUpCapture={() => { start.current = null; }} onPointerCancelCapture={() => { start.current = null; }}
-          onKeyDown={event => {
-            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-              event.preventDefault();
-              turn(event.key === "ArrowLeft" ? -1 : 1);
-            } else if (event.key === "Escape") scenicView();
-          }}>
-          {canMount && motionAvailable && (
-            <SceneBoundary onUnavailable={handleUnavailable}>
-              <Suspense fallback={null}>
-                <IslandExplorer active={active} exploring={exploring} onReady={handleReady} onUnavailable={handleUnavailable} turnRequest={turnRequest} portrait={portrait} onCourtyardReady={handleCourtyardReady} />
-              </Suspense>
-            </SceneBoundary>
-          )}
-        </div>
-
         <div className="island-controls">
+          <SocialLinks />
           <div className="island-tools">
             <SoundControl />
-            {motionAvailable && <button type="button" className="scene-tool motion-toggle" aria-label="Pause animation" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
-              <span className={paused ? "play-symbol" : "pause-symbol"} aria-hidden="true" />
-              <span>{paused ? "Resume" : "Pause"}</span>
+            {!unavailable && <button type="button" className="motion-toggle" aria-label={paused ? "Resume animation" : "Pause animation"} onClick={() => setPaused(value => !value)}>
+              <Icon name={paused ? "play" : "pause"} stroke={3} size={19} />
             </button>}
           </div>
-          {motionAvailable && (exploring ? (
+          {!unavailable && (exploring ? (
             <div className="orbit-buttons" aria-label="Island views" role="group">
-              <button type="button" className="orbit-step" aria-label="Previous island view" onClick={() => turn(-1)}>←</button>
-              <button type="button" className="scene-tool" onClick={scenicView}>Scenic view</button>
-              <button type="button" className="orbit-step" aria-label="Next island view" onClick={() => turn(1)}>→</button>
+              <button type="button" className="orbit-step" aria-label="Previous island view" onClick={() => turn(-1)}><Icon name="previous" size={16} /></button>
+              <button type="button" className="exit-orbit" onClick={scenicView}>{worldReady ? "Close map" : "Cancel"}</button>
+              <button type="button" className="orbit-step" aria-label="Next island view" onClick={() => turn(1)}><Icon name="next" size={16} /></button>
             </div>
           ) : (
-            <button type="button" className="scene-explore" ref={exploreButton} onClick={() => { explore(); stage.current?.focus({ preventScroll: true }); }}>Explore the island <span aria-hidden="true">↔</span></button>
+            <button type="button" className="scene-explore" ref={exploreButton} onClick={() => { explore(); stage.current?.focus({ preventScroll: true }); }}>
+              <Icon name="map" size={19} stroke={1.8} />Project map
+            </button>
           ))}
         </div>
-        <span className="sr-only" role="status">{unavailable ? "Scenic view." : exploring ? (worldReady ? "Interactive island ready." : "Loading interactive island.") : ""}</span>
+        <span className={exploring && !worldReady ? "scene-loading" : "sr-only"} role="status">
+          {unavailable ? "3D unavailable. Showing the scenic view." : exploring ? (worldReady ? "Interactive island ready." : "Loading island…") : ""}
+        </span>
       </section>
       <SelectedWork />
     </>

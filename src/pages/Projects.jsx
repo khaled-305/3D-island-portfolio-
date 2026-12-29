@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import Icon from "../components/Icon";
 import { CaseCards, CaseVisual } from "../components/SelectedWork";
 import { caseStudies, projects } from "../constants";
 import "../work.css";
@@ -7,20 +8,20 @@ function CaseStudy({ study }) {
   return (
     <article className="work-page case-page">
       <div className="work-container">
-        <Link className="work-back" to="/projects"><span aria-hidden="true">←</span> All projects</Link>
-        <header className="case-heading">
-          <p className="work-category">{study.client} <span aria-hidden="true">·</span> {study.discipline}</p>
-          <h1>{study.title}</h1>
-          <p className="work-lead">{study.summary}</p>
-        </header>
-        <div className="case-overview">
+        <Link className="work-back" to="/projects"><Icon name="previous" size={17} /> All projects</Link>
+        <header className="case-overview">
+          <div>
+            <p className="work-category">{study.client} · {study.discipline}</p>
+            <h1>{study.title}</h1>
+            <p className="work-lead">{study.summary}</p>
+          </div>
           <CaseVisual slug={study.slug} />
-          <dl className="case-facts">
-            <div><dt>Role</dt><dd>{study.role}</dd></div>
-            <div><dt>Period</dt><dd>{study.period}</dd></div>
-            <div><dt>Tools &amp; methods</dt><dd>{study.technology.join(" · ")}</dd></div>
-          </dl>
-        </div>
+        </header>
+        <dl className="case-facts">
+          <div><dt>Role</dt><dd>{study.role}</dd></div>
+          <div><dt>Period</dt><dd>{study.period}</dd></div>
+          <div><dt>Tools &amp; methods</dt><dd>{study.technology.join(" · ")}</dd></div>
+        </dl>
         <div className="case-story">
           {study.sections.map((section) => (
             <section key={section.title}>
@@ -28,7 +29,7 @@ function CaseStudy({ study }) {
               <p>{section.text}</p>
             </section>
           ))}
-          <Link to="/contact" className="work-action">{study.inquiry} <span aria-hidden="true">→</span></Link>
+          <Link to="/contact" className="work-action">{study.inquiry} <Icon name="arrowUpRight" size={18} /></Link>
         </div>
       </div>
     </article>
@@ -56,20 +57,20 @@ export default function Projects() {
       <div className="work-container">
         <header className="work-page-heading">
           <h1>Selected work</h1>
-          <p className="work-lead">A closer look at the systems I’ve built, the decisions I owned, and what changed for the teams using them.</p>
+          <p className="work-lead">I build backend systems and tools for engineering teams. Here’s how I’ve improved database performance, code review, and API design.</p>
         </header>
         <CaseCards studies={caseStudies} heading="h2" />
         <section className="work-lab" aria-labelledby="lab-title">
           <div>
-            <h2 id="lab-title">The lab</h2>
-            <p className="work-intro">Public demos and side projects in web, mobile, and 3D.</p>
+            <h2 id="lab-title">Side projects</h2>
+            <p className="work-intro">Live demos and source code for my web, mobile, and 3D projects.</p>
           </div>
           <ul>
             {projects.map((project) => (
               <li key={project.name}>
                 <div><h3>{project.name}</h3><p>{project.description}</p></div>
                 <a href={project.link} target="_blank" rel="noreferrer" aria-label={`${project.action}: ${project.name} (opens in a new tab)`}>
-                  {project.action} <span aria-hidden="true">↗</span>
+                  {project.action} <Icon name="arrowUpRight" size={16} />
                 </a>
               </li>
             ))}

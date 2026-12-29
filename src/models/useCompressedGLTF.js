@@ -1,5 +1,6 @@
 import { useLoader } from "@react-three/fiber";
-import { DRACOLoader, GLTFLoader } from "three-stdlib";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LoadingManager } from "three";
 import wasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import wrapper from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";

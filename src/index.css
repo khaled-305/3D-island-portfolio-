@@ -9,30 +9,29 @@
   font-weight: 100 1000;
   font-display: swap;
 }
-@font-face {
-  font-family: "DM Serif Text";
-  src: url("/fonts/dm-serif-text.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
-  --paper: #faf6ee;
-  --ink: #20251f;
-  --evergreen: #234133;
-  --font-display: "DM Serif Text", Georgia, serif;
+  --paper: #f7fafc;
+  --ink: #102338;
+  --muted: #40566b;
+  --accent: #f56532;
+  --evergreen: var(--ink);
   --font-sans: "DM Sans", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --gutter: max(6vw, (100vw - 1500px) / 2);
   font-family: var(--font-sans);
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 body { margin: 0; min-width: 280px; }
-:focus-visible { outline: 2px solid #286646; outline-offset: 4px; }
+:focus-visible { outline: 3px solid #1257ad; outline-offset: 4px; border-radius: 4px; }
 main:focus { outline: none; }
-::selection { background: #cedcc4; color: #1d2c20; }
+::selection { background: #ffd5be; color: var(--ink); }
 .skip-link { position: fixed; left: 1rem; top: .75rem; z-index: 100; transform: translateY(-180%); background: var(--paper); color: var(--ink); padding: .55rem .85rem; }
 .skip-link:focus { transform: none; }
 .route-loading, .missing-page { min-height: 58svh; padding: clamp(2rem, 8vw, 7rem); }
-.missing-page h1 { font: 400 clamp(2.8rem, 6vw, 5rem)/1 var(--font-display); margin-bottom: 1.5rem; }
+.missing-page h1 { font: 730 clamp(2.8rem, 6vw, 5rem)/1 var(--font-display); margin-bottom: 1.5rem; }
 .missing-page a { text-decoration: underline; }

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { experiences } from "../constants";
+import Icon from "../components/Icon";
+import { caseStudies, experiences } from "../constants";
 import "../work.css";
 
 export default function About() {
@@ -7,11 +8,13 @@ export default function About() {
     <article className="work-page career-page">
       <div className="work-container">
         <header className="work-page-heading">
-          <h1>About Chikeziem</h1>
-          <p className="work-lead">I’m a senior software engineer and technical lead from Nigeria. I build backend platforms, improve the performance of existing systems, and help engineering teams spend less time on repetitive work.</p>
-          <div className="career-links">
-            <a className="work-action" href="/Chikeziem-Nwadinobi-CV.pdf" download>Download my CV <span aria-hidden="true">↓</span></a>
-            <Link className="work-text-link" to="/contact">Get in touch <span aria-hidden="true">→</span></Link>
+          <h1>About me</h1>
+          <div>
+            <p className="work-lead">I’m Chikeziem Nwadinobi, a senior software engineer and technical lead from Nigeria. I build backend platforms, speed up existing systems, and help engineering teams automate repetitive work.</p>
+            <div className="career-links">
+              <a className="work-action" href="/Chikeziem-Nwadinobi-CV.pdf" download>Download my CV <Icon name="download" size={18} /></a>
+              <Link className="work-text-link" to="/contact">Get in touch <Icon name="arrowUpRight" size={17} /></Link>
+            </div>
           </div>
         </header>
         <section className="career-section" aria-labelledby="experience-title">
@@ -24,6 +27,11 @@ export default function About() {
                   <h3>{experience.company}</h3>
                   <p className="career-role">{experience.title}</p>
                   <p className="work-summary">{experience.description}</p>
+                  {caseStudies.filter(study => study.client === experience.company).map(study => (
+                    <Link key={study.slug} to={`/projects/${study.slug}`} className="work-text-link">
+                      {study.title} <Icon name="next" size={16} />
+                    </Link>
+                  ))}
                 </div>
               </li>
             ))}

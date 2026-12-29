@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useAnimations } from "@react-three/drei";
+import { useAnimations } from "@react-three/drei/core/useAnimations.js";
 import { useCompressedGLTF } from "./useCompressedGLTF";
 
 import scene from "../assets/3d/fox.glb";

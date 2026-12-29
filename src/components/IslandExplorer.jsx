@@ -1,170 +1,135 @@
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { MathUtils, PCFSoftShadowMap } from "three";
+import { MathUtils, PCFSoftShadowMap, Vector3 } from "three";
 import { Bird } from "../models/Bird";
+import Flight from "./Flight";
 import { Island } from "../models/Island";
-import { Plane } from "../models/Plane";
 import CourtyardActivity from "./CourtyardActivity";
+import SceneLoop from "./SceneLoop";
+import Icon from "./Icon";
 
 const HOME_ANGLE = -Math.PI / 2;
-const LANDMARK_ARC = Math.PI / 2;
-const ELEVATION = Math.atan2(26, 86);
+// The three smaller outcrops each act as a waypoint into one case study.
+const stops = [
+  { position: [18, 4, 26], title: "Bulkflare", slug: "scaling-bulkflare" },
+  { position: [-23, 5, 13.5], title: "AI code review", slug: "engineering-review-tools" },
+  { position: [-18.6, 4, -21.7], title: "Hospital APIs", slug: "hospital-management-backend" },
+];
 
-class SceneBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.onUnavailable?.(); }
-  render() { return this.state.failed ? null : this.props.children; }
-}
-
-function Miniature({ motion, exploring, active, onReady, onUnavailable, portrait, onCourtyardReady }) {
-  const { size, camera, gl } = useThree();
-  const orbit = useRef();
-  const [visited, setVisited] = useState(exploring);
-  const [loaded, setLoaded] = useState(false);
-  const loadedModel = useCallback(() => setLoaded(true), []);
-  const reveal = useRef({ value: 0 });
-  const dissolve = useRef(0);
-  const returning = useRef(false);
-  useLayoutEffect(() => {
-    if (exploring) setVisited(true);
-    returning.current = !exploring && visited;
-    if (loaded && exploring) onReady();
-  }, [exploring, loaded, onReady, visited]);
-  const frame = useMemo(() => {
-    // The authored island is 55 × 36 × 59 units. Allow room for its garden
-    // across a complete revolution, including portrait and tablet layouts.
-    const zoom = Math.min(size.width / 73, size.height / 55);
-    const height = size.height / zoom;
-    return {
-      width: size.width / zoom,
-      height,
-      zoom,
-      screenY: (fraction, depth) => 8 + (fraction * height + depth * Math.sin(ELEVATION)) / Math.cos(ELEVATION),
-    };
-  }, [size.width, size.height]);
+function Miniature({ orbit, active, exploring, onReady, markers }) {
+  const { size, camera, gl, invalidate } = useThree();
+  const model = useRef();
+  const clock = useRef(0);
+  const bearing = useRef(0);
+  const updateMarkers = useRef(true);
 
   useLayoutEffect(() => {
-    camera.position.set(0, 34, 86);
-    camera.lookAt(0, 8, 0);
-    camera.zoom = frame.zoom;
+    // A fixed 88 × 70 artboard keeps the live scene and its poster registered.
+    camera.fov = 2 * MathUtils.radToDeg(Math.atan(35 / Math.hypot(51, 132)));
     camera.updateProjectionMatrix();
-    camera.updateMatrixWorld(true);
-  }, [camera, frame]);
-
-  useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
-    const canvas = gl.domElement;
-    canvas.addEventListener("webglcontextlost", onUnavailable);
-    return () => canvas.removeEventListener("webglcontextlost", onUnavailable);
-  }, [gl, onUnavailable]);
+    updateMarkers.current = true;
+    invalidate();
+  }, [camera, gl, size.width, size.height, invalidate]);
+
+  useLayoutEffect(() => {
+    const control = orbit.current;
+    control.invalidate = invalidate;
+    return () => { control.invalidate = null; };
+  }, [orbit, invalidate]);
+
+  useLayoutEffect(() => {
+    updateMarkers.current = true;
+    invalidate();
+  }, [exploring, invalidate]);
 
   useFrame((_, elapsed) => {
-    const delta = Math.min(0.06, elapsed);
-    const state = motion.current;
-    const target = exploring && loaded ? 1 : 0;
-    const previous = dissolve.current;
-    dissolve.current = active
-      ? MathUtils.clamp(previous + Math.sign(target - previous) * elapsed / 0.55, 0, 1)
-      : target;
-    reveal.current.value = MathUtils.smoothstep(dissolve.current, 0, 1);
-    orbit.current.visible = exploring || dissolve.current > 0;
-    if (returning.current && dissolve.current === 0) {
-      state.angle = state.target = state.velocity = 0;
-      returning.current = false;
-    }
-    const angle = MathUtils.damp(state.angle, state.target, state.dragging ? 22 : 5.8, delta);
-    if (orbit.current.visible && (previous !== dissolve.current || Math.abs(angle - state.angle) > 0.00001)) {
-      gl.shadowMap.needsUpdate = true;
-    }
-    state.velocity = delta > 0 ? (angle - state.angle) / delta : 0;
-    state.angle = angle;
-    orbit.current.rotation.y = HOME_ANGLE + angle;
+    // Dolly past the near shore. Moving the camera keeps the island's
+    // shadow map cached until visitors actually turn the island.
+    if (active && !exploring) clock.current += Math.min(elapsed, .08);
+    const t = clock.current;
+    bearing.current = .26 * Math.sin(t * .42 - .6);
+    const distance = 131 + 4 * Math.cos(t * .48);
+    camera.position.set(Math.sin(bearing.current) * distance,
+      50 + 6 * Math.sin(t * .37), Math.cos(bearing.current) * distance);
+    camera.lookAt(0, 4, 0);
+    camera.updateMatrixWorld();
+
+    const { angle, tilt, dragging } = orbit.current;
+    const rotation = model.current.rotation;
+    const target = HOME_ANGLE + angle;
+    if (target === rotation.y && tilt === rotation.x) return;
+    const ease = (value, goal) => !active || Math.abs(value - goal) < .0001
+      ? goal
+      : MathUtils.damp(value, goal, dragging ? 24 : 7, Math.min(elapsed, .08));
+    rotation.y = ease(rotation.y, target);
+    rotation.x = ease(rotation.x, tilt);
+    gl.shadowMap.needsUpdate = true;
+    updateMarkers.current = true;
+    if (rotation.y !== target || rotation.x !== tilt) invalidate();
   }, -1);
+
+  // Reproject only when the camera or island moves. Hide links on the far
+  // side so they don't float through the buildings or catch keyboard focus.
+  const point = useRef(new Vector3());
+  useFrame(() => {
+    if (!exploring || !markers.current || !updateMarkers.current) return;
+    updateMarkers.current = false;
+    stops.forEach(({ position }, index) => {
+      const el = markers.current.children[index];
+      const world = model.current.localToWorld(point.current.fromArray(position));
+      el.hidden = world.z * Math.cos(bearing.current) + world.x * Math.sin(bearing.current) < -3;
+      if (el.hidden) return;
+      const { x, y } = world.project(camera);
+      el.style.left = `${(1 + x) * 50}%`;
+      el.style.top = `${(1 - y) * 50}%`;
+      el.style.setProperty("--align", `${MathUtils.clamp(50 + x * 48, 8, 92)}%`);
+    });
+  });
 
   return (
     <>
-      <hemisphereLight args={["#e6f1fa", "#a58b66", 1.18]} />
-      <directionalLight position={[-32, 46, 29]} intensity={2.5} color="#ffe3b4"
-        castShadow={visited} shadow-mapSize-width={1024} shadow-mapSize-height={1024}
+      <fog attach="fog" args={["#ffce89", 149, 239]} />
+      <hemisphereLight args={["#cee7ff", "#94776a", 1.14]} />
+      <directionalLight position={[-47, 40, 17]} intensity={2.95} color="#ffda9c"
+        castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}
         shadow-camera-left={-44} shadow-camera-right={44} shadow-camera-top={42}
         shadow-camera-bottom={-40} shadow-camera-far={150} shadow-normalBias={0.055}
         shadow-bias={-0.0002} />
-      <directionalLight position={[12, 18, -32]} intensity={0.52} color="#cadfeb" />
-      <directionalLight position={[5, -14, 27]} intensity={0.52} color="#ddd1b9" />
-      <group ref={orbit} rotation={[0, HOME_ANGLE, 0]}>
-        {(visited || exploring) && <Suspense fallback={null}><Island reveal={reveal.current} onReady={loadedModel} /></Suspense>}
+      <directionalLight position={[10, 12, -34]} intensity={1.6} color="#ffb663" />
+      <directionalLight position={[5, -12, 27]} intensity={0.55} color="#abd7ff" />
+      <Flight active={active} />
+      <Bird active={active} />
+      <group ref={model} rotation={[0, HOME_ANGLE, 0]}>
+        <Island active={active} onReady={onReady} />
+        <CourtyardActivity active={active} />
       </group>
-      <CourtyardActivity portrait={portrait} frame={frame} orbit={orbit} reveal={reveal} active={active} onReady={onCourtyardReady} />
-      <SceneBoundary><Suspense fallback={null}><Plane motion={motion} frame={frame} /></Suspense></SceneBoundary>
-      <SceneBoundary><Suspense fallback={null}><Bird frame={frame} /></Suspense></SceneBoundary>
     </>
   );
 }
 
-export default function IslandExplorer({ exploring = true, active = true, turnRequest, onReady, onUnavailable, portrait, onCourtyardReady }) {
-  const motion = useRef({ angle: 0, target: 0, velocity: 0, dragging: false });
-  const pointer = useRef(null);
-  const callbacks = useRef({ onReady, onUnavailable });
-  callbacks.current = { onReady, onUnavailable };
-  const ready = useCallback(() => callbacks.current.onReady?.(), []);
-  const unavailable = useCallback(() => callbacks.current.onUnavailable?.(), []);
-  const lastTurn = useRef(null);
-
-  useEffect(() => {
-    if (exploring) return;
-    pointer.current = null;
-    motion.current.dragging = false;
-  }, [exploring]);
-
-  useEffect(() => {
-    if (!turnRequest || lastTurn.current === turnRequest.id) return;
-    lastTurn.current = turnRequest.id;
-    const state = motion.current;
-    state.target = (Math.round(state.target / LANDMARK_ARC) + turnRequest.step) * LANDMARK_ARC;
-  }, [turnRequest]);
-
-  const start = (event) => {
-    if (event.button !== 0 || !event.isPrimary) return;
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: motion.current.angle };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const move = (event) => {
-    const drag = pointer.current;
-    if (drag?.id !== event.pointerId) return;
-    const distance = event.clientX - drag.x;
-    const state = motion.current;
-    if (!state.dragging && (Math.abs(distance) < 8 || Math.abs(distance) < Math.abs(event.clientY - drag.y) * 1.2)) return;
-    state.dragging = true;
-    state.target = drag.angle + (distance / event.currentTarget.clientWidth) * Math.PI * 2;
-  };
-
-  const finish = (event) => {
-    if (pointer.current?.id !== event.pointerId) return;
-    pointer.current = null;
-    const state = motion.current;
-    if (state.dragging) {
-      const travel = state.target + MathUtils.clamp(state.velocity * 0.085, -0.35, 0.35);
-      state.target = Math.round(travel / LANDMARK_ARC) * LANDMARK_ARC;
-      state.dragging = false;
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-
+export default function IslandExplorer({ orbit, active, exploring, onReady, onUnavailable }) {
+  const markers = useRef();
   return (
-    <div aria-hidden="true" style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
-      onPointerDown={start} onPointerMove={move} onPointerUp={finish}
-      onPointerCancel={finish} onLostPointerCapture={finish}>
-      <SceneBoundary onUnavailable={unavailable}>
-        <Canvas orthographic camera={{ near: 1, far: 220 }}
-          frameloop={active ? "always" : "demand"} dpr={[1, 1.5]}
-          gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
-          shadows={{ type: PCFSoftShadowMap }}>
-          <Miniature motion={motion} exploring={exploring} active={active} onReady={ready} onUnavailable={unavailable} portrait={portrait} onCourtyardReady={onCourtyardReady} />
-        </Canvas>
-      </SceneBoundary>
-    </div>
+    <>
+      <Canvas camera={{ near: 1, far: 220 }}
+        frameloop="demand" dpr={[1.25, 1.5]} aria-hidden="true"
+        gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
+        shadows={{ type: PCFSoftShadowMap }}>
+        <SceneLoop maxFps={60} active={active} onUnavailable={onUnavailable} />
+        <Suspense fallback={null}>
+          <Miniature exploring={exploring} orbit={orbit} active={active} onReady={onReady} markers={markers} />
+        </Suspense>
+      </Canvas>
+      <nav hidden={!exploring} className="island-waypoints" aria-label="Island case studies" ref={markers}>
+        {stops.map(stop => (
+          <Link key={stop.slug} hidden to={`/projects/${stop.slug}`}>
+            <span>{stop.title} <Icon name="arrowUpRight" size={15} /></span>
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

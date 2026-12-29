@@ -3,27 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#faf6ee" />
+    <meta name="theme-color" content="#092233" />
     <title>Chikeziem Nwadinobi — Senior Software Engineer &amp; Technical Lead</title>
-    <meta name="description" content="Explore Chikeziem Nwadinobi’s work in backend architecture, database performance, and engineering automation. View selected projects, download his CV, or discuss a project." />
+    <meta name="description" content="I’m Chikeziem Nwadinobi, a senior software engineer and technical lead in Nigeria. Explore my work scaling backend systems to 10 million requests a day." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Chikeziem Nwadinobi — Senior Software Engineer &amp; Technical Lead" />
     <meta property="og:description" content="Backend architecture, database performance, and engineering leadership. Explore selected work and get in touch." />
-    <meta property="og:image" content="https://3-d-island-portfolio.vercel.app/island-social.jpg" />
+    <meta property="og:image" content="https://3-d-island-portfolio.vercel.app/portfolio-preview.jpg" />
     <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="750" />
-    <meta property="og:image:alt" content="A sunlit miniature island with terracotta rooftops and a garden footbridge above the clouds." />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chikeziem Nwadinobi, Senior Software Engineer and Technical Lead, beside a floating island above the clouds." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/monogram.svg" />
+    <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       if (location.pathname === "/") {
-        const compact = matchMedia("(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 6/5)").matches;
-        const portrait = document.createElement("link");
-        portrait.rel = "preload";
-        portrait.as = "image";
-        portrait.fetchPriority = "high";
-        portrait.href = compact ? "/island-daylight-mobile.webp" : "/island-daylight.webp";
-        document.head.append(portrait);
+        const compact = matchMedia("(max-width: 720px)").matches;
+        const sky = compact ? "/dawn-mobile.webp" : "/dawn.webp";
+        const poster = compact ? "/island-pocket.webp" : "/island-poster.webp";
+        for (const src of [sky, poster, "/fonts/dm-serif-text.woff2"]) {
+          const preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = src.endsWith(".woff2") ? "font" : "image";
+          if (preload.as === "font") preload.crossOrigin = "anonymous";
+          preload.fetchPriority = "high";
+          preload.href = src;
+          document.head.append(preload);
+        }
       }
     </script>
   </head>
