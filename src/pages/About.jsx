@@ -10,7 +10,7 @@ export default function About() {
         <header className="work-page-heading">
           <h1>About me</h1>
           <div>
-            <p className="work-lead">I’m Chikeziem Nwadinobi, a senior software engineer and technical lead from Nigeria. I build backend platforms, speed up existing systems, and help engineering teams automate repetitive work.</p>
+            <p className="work-lead">I’m Chikeziem Nwadinobi, a senior software engineer and technical lead. I build Fullstack software applications, speed up existing systems, and help engineering teams automate repetitive work.</p>
             <div className="career-links">
               <a className="work-action" href="/Chikeziem-Nwadinobi-CV.pdf" download>Download my CV <Icon name="download" size={18} /></a>
               <Link className="work-text-link" to="/contact">Get in touch <Icon name="arrowUpRight" size={17} /></Link>
